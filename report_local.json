@@ -1,0 +1,102 @@
+{
+  "audit_metadata": {
+    "agent_version": "1.0.0",
+    "target_host": "localhost (local)",
+    "transport": "local",
+    "timestamp": "2026-08-14T04:40:08.919382+00:00",
+    "allowlist_version": "1.0.0"
+  },
+  "summary": {
+    "total_rules": 10,
+    "passed": 0,
+    "failed": 0,
+    "unknown": 10,
+    "critical_failures": 0,
+    "high_failures": 0,
+    "medium_failures": 0,
+    "low_failures": 0
+  },
+  "evaluation_results": [
+    {
+      "rule_id": "CIS-5.2.10",
+      "title": "SSH Root Login Disabled",
+      "command": "sshd -T",
+      "status": "UNKNOWN",
+      "evidence": "Execution failed: sshd: no hostkeys available -- exiting.",
+      "severity_hint": "CRITICAL"
+    },
+    {
+      "rule_id": "CIS-5.2.11",
+      "title": "SSH Password Authentication Disabled",
+      "command": "sshd -T",
+      "status": "UNKNOWN",
+      "evidence": "Execution failed: sshd: no hostkeys available -- exiting.",
+      "severity_hint": "HIGH"
+    },
+    {
+      "rule_id": "CIS-6.1.2",
+      "title": "Permissions on /etc/passwd",
+      "command": "stat -c %a %u %g %n /etc/passwd",
+      "status": "UNKNOWN",
+      "evidence": "Cannot stat /etc/passwd: stat: illegal option -- c\nusage: stat [-FLnq] [-f format | -l | -r | -s | -x] [-t timefmt] [file ...]",
+      "severity_hint": "HIGH"
+    },
+    {
+      "rule_id": "CIS-6.1.3",
+      "title": "Permissions on /etc/shadow",
+      "command": "stat -c %a %u %g %n /etc/shadow",
+      "status": "UNKNOWN",
+      "evidence": "Cannot stat /etc/shadow: stat: illegal option -- c\nusage: stat [-FLnq] [-f format | -l | -r | -s | -x] [-t timefmt] [file ...]",
+      "severity_hint": "CRITICAL"
+    },
+    {
+      "rule_id": "CIS-5.4.1",
+      "title": "No Empty Password Fields",
+      "command": "awk -F: ($2 == \"\" || $2 == \"!\") {print $1} /etc/shadow",
+      "status": "UNKNOWN",
+      "evidence": "Execution failed: awk: can't open file /etc/shadow\n source line number 1",
+      "severity_hint": "CRITICAL"
+    },
+    {
+      "rule_id": "CIS-5.3.4",
+      "title": "Sudoers Requires Password Authentication",
+      "command": "grep -rnsI NOPASSWD /etc/sudoers /etc/sudoers.d/",
+      "status": "UNKNOWN",
+      "evidence": "Cannot inspect sudoers: Exit code 2",
+      "severity_hint": "HIGH"
+    },
+    {
+      "rule_id": "CIS-3.5.1",
+      "title": "Host Firewall Active",
+      "command": "ufw status",
+      "status": "UNKNOWN",
+      "evidence": "Firewall utility (ufw) is not installed on target host",
+      "severity_hint": "HIGH"
+    },
+    {
+      "rule_id": "CIS-5.4.1.1",
+      "title": "Password Expiration Policy (PASS_MAX_DAYS)",
+      "command": "grep -E ^(PASS_MAX_DAYS|PASS_MIN_DAYS|PASS_WARN_AGE|PASS_MIN_LEN) /etc/login.defs",
+      "status": "UNKNOWN",
+      "evidence": "Failed reading /etc/login.defs: grep: /etc/login.defs: No such file or directory",
+      "severity_hint": "MEDIUM"
+    },
+    {
+      "rule_id": "CIS-1.1.21",
+      "title": "No World-Writable System Files",
+      "command": "find /etc /usr /bin /sbin -xdev -type f -perm -0002 -exec ls -ld {} +",
+      "status": "UNKNOWN",
+      "evidence": "Find scan error: find: /usr/sbin/authserver: Permission denied\nfind: /usr/local/mysql-9.2.0-macos15-arm64/keyring: Permission denied\nfind: /usr/local/mysql-9.2.0-macos15-arm64/data: Permission denied",
+      "severity_hint": "HIGH"
+    },
+    {
+      "rule_id": "CIS-1.8.1",
+      "title": "Automatic Security Updates Configured",
+      "command": "cat /etc/apt/apt.conf.d/20auto-upgrades",
+      "status": "UNKNOWN",
+      "evidence": "Automatic updates configuration file missing or unreadable",
+      "severity_hint": "MEDIUM"
+    }
+  ],
+  "prioritized_fix_list": []
+}

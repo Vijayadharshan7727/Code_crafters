@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CIS Audit Agent - Linux Security Compliance & Remediation Hub</title>
+  <meta name="description" content="Autonomous read-only Linux CIS benchmark audit agent and prioritized remediation playbook planner.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">CIS AUDIT AGENT</span>
+          <span class="brand-subtitle">Linux Compliance Suite</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="tab-audit" id="nav-audit">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Live Audit</span>
+        </button>
+        <button class="nav-item" data-tab="tab-playbook" id="nav-playbook">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <span>Remediation Playbook</span>
+          <span class="badge-count" id="badge-fixes-count">0</span>
+        </button>
+        <button class="nav-item" data-tab="tab-diff" id="nav-diff">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+          <span>Differential Re-Audit</span>
+        </button>
+        <button class="nav-item" data-tab="tab-fleet" id="nav-fleet">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>Fleet Explorer</span>
+          <span class="badge-count" style="background: var(--accent-primary);">1k</span>
+        </button>
+        <button class="nav-item" data-tab="tab-targets" id="nav-targets">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+          <span>Target Hosts</span>
+        </button>
+        <button class="nav-item" data-tab="tab-rules" id="nav-rules">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>CIS Allowlist (10)</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="agent-status-pill">
+          <span class="status-indicator-dot online"></span>
+          <div class="status-info">
+            <span class="agent-mode">STRICTLY READ-ONLY</span>
+            <span class="agent-version">Agent v1.0.0</span>
+          </div>
+        </div>
+        <div class="hosting-tag">
+          <span>Hosted on Linux (Docker / Systemd)</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Bar Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <h1 class="page-title" id="current-page-title">Live Compliance Audit</h1>
+          <p class="page-desc" id="current-page-desc">Execute deterministic read-only audits against Linux hosts over SSH or Docker.</p>
+        </div>
+        <div class="header-actions">
+          <a href="/api/download-pdf" target="_blank" class="btn btn-secondary" id="btn-download-pdf" title="Download Comprehensive PDF Problem Statement & Architecture Report" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+            <span>Project PDF</span>
+          </a>
+          <button class="btn btn-secondary" id="btn-load-sample" title="Load sample misconfigured benchmark">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Load Demo Data</span>
+          </button>
+          <button class="btn btn-primary" id="btn-trigger-audit">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Run New Audit</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB 1: LIVE AUDIT -->
+      <section class="tab-pane active" id="tab-audit">
+        <!-- Target Selection Card -->
+        <div class="glass-card target-selector-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <h3>Target Configuration</h3>
+            </div>
+            <div class="transport-toggle-group">
+              <button class="transport-btn active" data-transport="simulation" id="transport-simulation">Simulation</button>
+              <button class="transport-btn" data-transport="local" id="transport-local">Local Host</button>
+              <button class="transport-btn" data-transport="docker" id="transport-docker">Docker Exec</button>
+              <button class="transport-btn" data-transport="ssh" id="transport-ssh">Remote SSH</button>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <!-- Simulation Target Options -->
+            <div class="target-form-section active" id="form-simulation">
+              <div class="form-row">
+                <div class="form-group flex-2">
+                  <label for="sim-target-select">Simulated Target Environment</label>
+                  <select id="sim-target-select" class="form-control">
+                    <option value="simulation-misconfigured">Ubuntu 22.04 - Vulnerable (9 CIS benchmark failures)</option>
+                    <option value="simulation-clean">Ubuntu 22.04 - Hardened (100% Compliant / All checks PASS)</option>
+                    <option value="simulation-broken">Alpine 3.18 - Minimal (Degraded tools / Missing packages)</option>
+                  </select>
+                </div>
+                <div class="form-group flex-1">
+                  <label>LLM Guidance</label>
+                  <div class="toggle-switch-wrapper">
+                    <label class="switch">
+                      <input type="checkbox" id="sim-use-llm" checked>
+                      <span class="slider round"></span>
+                    </label>
+                    <span class="toggle-label">Blast Radius Guidance</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Docker Target Options -->
+            <div class="target-form-section" id="form-docker">
+              <div class="form-row">
+                <div class="form-group flex-2">
+                  <label for="docker-container-select">Docker Container</label>
+                  <select id="docker-container-select" class="form-control">
+                    <option value="target-misconfigured">target-misconfigured (Ubuntu 22.04 - Vulnerable)</option>
+                    <option value="target-clean">target-clean (Ubuntu 22.04 - Hardened/Compliant)</option>
+                    <option value="target-broken">target-broken (Alpine 3.18 - Missing Packages)</option>
+                  </select>
+                </div>
+                <div class="form-group flex-1">
+                  <label>LLM Enrichment</label>
+                  <div class="toggle-switch-wrapper">
+                    <label class="switch">
+                      <input type="checkbox" id="audit-use-llm" checked>
+                      <span class="slider round"></span>
+                    </label>
+                    <span class="toggle-label">Blast Radius Guidance</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SSH Target Options -->
+            <div class="target-form-section" id="form-ssh">
+              <div class="form-grid-4">
+                <div class="form-group">
+                  <label for="ssh-host">Host IP / Name</label>
+                  <input type="text" id="ssh-host" class="form-control" value="127.0.0.1" placeholder="192.168.1.100">
+                </div>
+                <div class="form-group">
+                  <label for="ssh-port">SSH Port</label>
+                  <input type="number" id="ssh-port" class="form-control" value="2222" placeholder="22">
+                </div>
+                <div class="form-group">
+                  <label for="ssh-user">Username</label>
+                  <input type="text" id="ssh-user" class="form-control" value="root" placeholder="root / ubuntu">
+                </div>
+                <div class="form-group">
+                  <label for="ssh-password">Password / Key</label>
+                  <input type="password" id="ssh-password" class="form-control" value="toor" placeholder="Password or SSH Key">
+                </div>
+              </div>
+            </div>
+
+            <!-- Local Target Options -->
+            <div class="target-form-section" id="form-local">
+              <p class="notice-info">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                Auditing current Linux machine. All 10 allowlisted commands will execute locally in read-only mode.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Progress Banner -->
+        <div class="audit-progress-card glass-card hidden" id="audit-progress-card">
+          <div class="progress-header">
+            <div class="spinner"></div>
+            <div class="progress-details">
+              <h4 id="progress-status-title">Executing Read-Only Allowlist Commands...</h4>
+              <p id="progress-status-desc">Evaluating 10 CIS Benchmark controls over immutable transport.</p>
+            </div>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="audit-progress-bar"></div>
+          </div>
+        </div>
+
+        <!-- Live Real-Time Terminal Stream Console -->
+        <div class="live-terminal-card glass-card hidden" id="live-terminal-card">
+          <div class="terminal-header">
+            <div class="terminal-dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <div class="terminal-title-text">
+              <span class="status-indicator-dot online"></span>
+              <span>LIVE STREAM: <strong id="terminal-target-text">agent@cis-collector:~$</strong></span>
+            </div>
+            <div class="terminal-counter" id="terminal-step-counter">0 / 10 Evaluated</div>
+          </div>
+          <div class="terminal-body" id="live-terminal-logs">
+            <!-- Streaming log entries -->
+          </div>
+        </div>
+
+        <!-- Results Overview Scorecards -->
+        <div class="stats-grid" id="audit-stats-grid">
+          <div class="glass-card stat-card compliance-score-card">
+            <div class="score-ring-wrapper">
+              <svg class="score-ring" viewBox="0 0 100 100">
+                <circle class="score-ring-bg" cx="50" cy="50" r="42"/>
+                <circle class="score-ring-progress" id="score-ring-fill" cx="50" cy="50" r="42"/>
+              </svg>
+              <div class="score-value-text">
+                <span class="score-number" id="stat-compliance-score">--%</span>
+                <span class="score-label">Compliance</span>
+              </div>
+            </div>
+            <div class="score-meta">
+              <div class="meta-item"><span class="meta-label">Target:</span> <span class="meta-val" id="stat-target-host">None</span></div>
+              <div class="meta-item"><span class="meta-label">Transport:</span> <span class="meta-val" id="stat-transport-type">None</span></div>
+              <div class="meta-item"><span class="meta-label">Time:</span> <span class="meta-val" id="stat-timestamp">--</span></div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card pass-card">
+            <div class="stat-header">
+              <span class="stat-title">Passed Controls</span>
+              <span class="stat-icon pass-icon">✓</span>
+            </div>
+            <div class="stat-big-num" id="stat-passed-count">0</div>
+            <div class="stat-subtext">Satisfies CIS benchmarks</div>
+          </div>
+
+          <div class="glass-card stat-card fail-card">
+            <div class="stat-header">
+              <span class="stat-title">Failed Controls</span>
+              <span class="stat-icon fail-icon">✕</span>
+            </div>
+            <div class="stat-big-num" id="stat-failed-count">0</div>
+            <div class="stat-subtext" id="stat-crit-high-sub">0 Critical / 0 High</div>
+          </div>
+
+          <div class="glass-card stat-card unknown-card">
+            <div class="stat-header">
+              <span class="stat-title">Unknown / Skipped</span>
+              <span class="stat-icon unk-icon">?</span>
+            </div>
+            <div class="stat-big-num" id="stat-unknown-count">0</div>
+            <div class="stat-subtext">Missing tools or degraded</div>
+          </div>
+        </div>
+
+        <!-- Detailed Findings Table & Inspector -->
+        <div class="glass-card findings-container-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <h3>CIS Benchmark Findings & Evidence</h3>
+            </div>
+            <div class="findings-filter-group">
+              <button class="filter-btn active" data-filter="all">All (10)</button>
+              <button class="filter-btn filter-fail" data-filter="FAIL">Failed Only</button>
+              <button class="filter-btn filter-pass" data-filter="PASS">Passed Only</button>
+              <button class="filter-btn filter-unk" data-filter="UNKNOWN">Unknown</button>
+            </div>
+          </div>
+
+          <div class="findings-list" id="findings-list">
+            <!-- Dynamically populated finding cards -->
+            <div class="empty-state">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+              <h4>No Audit Executed Yet</h4>
+              <p>Select a target above and click "Run New Audit" or "Load Demo Data" to evaluate the CIS rule set.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: REMEDIATION PLAYBOOK -->
+      <section class="tab-pane" id="tab-playbook">
+        <div class="glass-card playbook-header-card">
+          <div class="playbook-top-row">
+            <div>
+              <h2>Prioritized Remediation Bash Playbook</h2>
+              <p>Actionable, copy-paste-ready commands ordered by risk severity and operational blast radius.</p>
+            </div>
+            <div class="playbook-actions">
+              <button class="btn btn-secondary" id="btn-export-md">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Export Runbook (MD)</span>
+              </button>
+              <button class="btn btn-secondary" id="btn-export-json">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                <span>Export JSON</span>
+              </button>
+              <button class="btn btn-primary" id="btn-copy-all-playbook">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Copy Full Script</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="playbook-items-list" id="playbook-items-list">
+          <div class="empty-state">
+            <p>Run an audit with failed checks to generate prioritized remediation commands.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DIFFERENTIAL RE-AUDIT -->
+      <section class="tab-pane" id="tab-diff">
+        <div class="glass-card diff-studio-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+              <h3>Differential Re-Audit Studio</h3>
+            </div>
+            <button class="btn btn-primary" id="btn-run-diff-demo">
+              <span>Run Baseline vs Remediation Diff</span>
+            </button>
+          </div>
+
+          <div class="diff-overview-grid" id="diff-overview-grid">
+            <div class="glass-card diff-stat diff-stat-remediated">
+              <span class="diff-stat-title">Fixed / Remediated</span>
+              <span class="diff-stat-num" id="diff-fixed-count">0</span>
+              <span class="diff-stat-sub">Vulnerabilities solved</span>
+            </div>
+            <div class="glass-card diff-stat diff-stat-persisting">
+              <span class="diff-stat-title">Persisting Issues</span>
+              <span class="diff-stat-num" id="diff-persisting-count">0</span>
+              <span class="diff-stat-sub">Still requiring attention</span>
+            </div>
+            <div class="glass-card diff-stat diff-stat-regressed">
+              <span class="diff-stat-title">Regressions</span>
+              <span class="diff-stat-num" id="diff-regressed-count">0</span>
+              <span class="diff-stat-sub">Newly introduced failures</span>
+            </div>
+            <div class="glass-card diff-stat diff-stat-unchanged">
+              <span class="diff-stat-title">Unchanged Passing</span>
+              <span class="diff-stat-num" id="diff-unchanged-count">0</span>
+              <span class="diff-stat-sub">Maintained compliance</span>
+            </div>
+          </div>
+
+          <div class="diff-comparison-table-wrapper">
+            <table class="diff-table">
+              <thead>
+                <tr>
+                  <th>Rule ID</th>
+                  <th>Control Title</th>
+                  <th>Baseline Status</th>
+                  <th>Current Status</th>
+                  <th>Verdict / Drift Outcome</th>
+                </tr>
+              </thead>
+              <tbody id="diff-table-body">
+                <tr><td colspan="5" class="table-empty">Click "Run Baseline vs Remediation Diff" to compare audit runs.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: FLEET EXPLORER (1,000 NODES) -->
+      <section class="tab-pane" id="tab-fleet">
+        <!-- Fleet Overview Metric Cards -->
+        <div class="stats-grid" id="fleet-stats-grid">
+          <div class="glass-card stat-card" style="border-left: 4px solid var(--accent-primary);">
+            <div class="stat-header">
+              <span class="stat-title">Fleet Total Nodes</span>
+              <span class="stat-icon" style="background: rgba(99, 102, 241, 0.2); color: var(--accent-primary);">🌐</span>
+            </div>
+            <div class="stat-big-num" id="fleet-stat-total">1,000</div>
+            <div class="stat-subtext">Across 10 cloud & staging environments</div>
+          </div>
+
+          <div class="glass-card stat-card compliance-score-card">
+            <div class="score-ring-wrapper">
+              <svg class="score-ring" viewBox="0 0 100 100">
+                <circle class="score-ring-bg" cx="50" cy="50" r="42"/>
+                <circle class="score-ring-progress" id="fleet-score-ring" cx="50" cy="50" r="42" style="stroke: var(--color-warn); stroke-dashoffset: 95;"/>
+              </svg>
+              <div class="score-value-text">
+                <span class="score-number" id="fleet-stat-avg-score">64%</span>
+                <span class="score-label">Avg Score</span>
+              </div>
+            </div>
+            <div class="score-meta">
+              <div class="meta-item"><span class="meta-label">Hardened:</span> <span class="meta-val" id="fleet-stat-hardened">350</span></div>
+              <div class="meta-item"><span class="meta-label">Moderate:</span> <span class="meta-val" id="fleet-stat-moderate">400</span></div>
+              <div class="meta-item"><span class="meta-label">Vulnerable:</span> <span class="meta-val" id="fleet-stat-vulnerable">250</span></div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card pass-card">
+            <div class="stat-header">
+              <span class="stat-title">Passed Evaluations</span>
+              <span class="stat-icon pass-icon">✓</span>
+            </div>
+            <div class="stat-big-num" id="fleet-stat-passed">6,410</div>
+            <div class="stat-subtext">Verified compliant controls</div>
+          </div>
+
+          <div class="glass-card stat-card fail-card">
+            <div class="stat-header">
+              <span class="stat-title">Critical Vulnerabilities</span>
+              <span class="stat-icon fail-icon">✕</span>
+            </div>
+            <div class="stat-big-num" id="fleet-stat-critical">1,172</div>
+            <div class="stat-subtext">Immediate remediation required</div>
+          </div>
+        </div>
+
+        <!-- Fleet Table Card -->
+        <div class="glass-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              <h3>Enterprise Fleet Reports Catalog (1,000 Nodes)</h3>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <input type="text" id="fleet-search-input" class="form-control" placeholder="Search hostname, role, env, node ID..." style="width: 260px; padding: 6px 12px; font-size: 0.8rem;">
+              <select id="fleet-env-select" class="form-control" style="width: 150px; padding: 6px 10px; font-size: 0.8rem;">
+                <option value="all">All Envs</option>
+                <option value="prod-us-east">prod-us-east</option>
+                <option value="prod-eu-west">prod-eu-west</option>
+                <option value="prod-ap-south">prod-ap-south</option>
+                <option value="k8s-cluster-prod">k8s-cluster-prod</option>
+                <option value="k8s-cluster-staging">k8s-cluster-staging</option>
+                <option value="fintech-pci-zone">fintech-pci-zone</option>
+                <option value="staging-env">staging-env</option>
+                <option value="dev-sandbox">dev-sandbox</option>
+                <option value="cloud-aws-vpc">cloud-aws-vpc</option>
+                <option value="cloud-gcp-vpc">cloud-gcp-vpc</option>
+              </select>
+              <select id="fleet-risk-select" class="form-control" style="width: 140px; padding: 6px 10px; font-size: 0.8rem;">
+                <option value="all">All Risk</option>
+                <option value="hardened">Compliant (&ge;80%)</option>
+                <option value="moderate">Moderate (50-79%)</option>
+                <option value="vulnerable">High Risk (&lt;50%)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="allowlist-table-wrapper">
+            <table class="diff-table" id="fleet-table">
+              <thead>
+                <tr>
+                  <th>Node ID</th>
+                  <th>Hostname & Role</th>
+                  <th>Environment</th>
+                  <th>Compliance Score</th>
+                  <th>Controls (Pass / Fail)</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="fleet-table-body">
+                <!-- Dynamically loaded -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination Bar -->
+          <div class="card-header" style="border-top: 1px solid var(--border-glass); border-bottom: none;">
+            <span id="fleet-page-indicator" style="font-size: 0.85rem; color: var(--text-muted);">Showing 1-15 of 1,000 nodes</span>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-secondary btn-sm" id="btn-fleet-prev">&larr; Previous</button>
+              <button class="btn btn-secondary btn-sm" id="btn-fleet-next">Next &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: TARGET HOSTS -->
+      <section class="tab-pane" id="tab-targets">
+        <div class="glass-card">
+          <div class="card-header">
+            <h3>Managed Test Targets (Linux Hosting)</h3>
+            <button class="btn btn-secondary" id="btn-refresh-targets">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              <span>Refresh Targets</span>
+            </button>
+          </div>
+          <div class="targets-grid" id="targets-grid">
+            <!-- Populated via API -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: CIS RULES ALLOWLIST -->
+      <section class="tab-pane" id="tab-rules">
+        <div class="glass-card">
+          <div class="card-header">
+            <div>
+              <h3>Strictly Read-Only Command Allowlist (10 Rules)</h3>
+              <p>These commands are immutable token vectors verified against write operations and shell injections.</p>
+            </div>
+          </div>
+          <div class="allowlist-table-wrapper">
+            <table class="allowlist-table">
+              <thead>
+                <tr>
+                  <th>Rule ID</th>
+                  <th>Benchmark Title</th>
+                  <th>Read-Only Command</th>
+                  <th>Expected Compliance</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>CIS-5.2.10</code></td><td>SSH Root Login Disabled</td><td><code>sshd -T</code></td><td><code>PermitRootLogin no</code></td></tr>
+                <tr><td><code>CIS-5.2.11</code></td><td>SSH Password Auth Disabled</td><td><code>sshd -T</code></td><td><code>PasswordAuthentication no</code></td></tr>
+                <tr><td><code>CIS-6.1.2</code></td><td>/etc/passwd Perms & Ownership</td><td><code>stat -c "%a %u %g %n" /etc/passwd</code></td><td>Perms &le; 0644, root:root</td></tr>
+                <tr><td><code>CIS-6.1.3</code></td><td>/etc/shadow Perms & Ownership</td><td><code>stat -c "%a %u %g %n" /etc/shadow</code></td><td>Perms &le; 0640, root:shadow</td></tr>
+                <tr><td><code>CIS-5.4.1</code></td><td>No Empty Password Fields</td><td><code>awk -F: '($2 == "")' /etc/shadow</code></td><td>Zero empty password accounts</td></tr>
+                <tr><td><code>CIS-5.3.4</code></td><td>Sudoers Requires Password</td><td><code>grep -rnsI NOPASSWD /etc/sudoers*</code></td><td>No blanket NOPASSWD grants</td></tr>
+                <tr><td><code>CIS-3.5.1</code></td><td>Host Firewall Active</td><td><code>ufw status</code></td><td>Status: active</td></tr>
+                <tr><td><code>CIS-5.4.1.1</code></td><td>Password Expiration Policy</td><td><code>grep ^PASS_MAX_DAYS /etc/login.defs</code></td><td>PASS_MAX_DAYS &le; 90</td></tr>
+                <tr><td><code>CIS-1.1.21</code></td><td>No World-Writable Files</td><td><code>find /etc /usr -perm -0002...</code></td><td>Zero world-writable files</td></tr>
+                <tr><td><code>CIS-1.8.1</code></td><td>Automatic Security Updates</td><td><code>cat 20auto-upgrades</code></td><td>Unattended-Upgrade "1"</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-notification" id="toast">Notification</div>
+  <script src="/app.js"></script>
+</body>
+</html>

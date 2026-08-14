@@ -1,0 +1,79 @@
+version: "3.8"
+
+services:
+  # ============================================================================
+  # CIS Audit Agent - Web Dashboard & Control Center
+  # ============================================================================
+  cis-agent-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cis-agent-web
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      # Mount Docker socket so agent can audit other containers via docker exec
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Persist generated reports and audit runbooks
+      - ./reports:/app/reports
+      # Optional SSH keys directory
+      - ./keys:/root/.ssh:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+      - SSH_PASSWORD=toor
+    networks:
+      - cis-audit-net
+    depends_on:
+      - target-misconfigured
+      - target-clean
+      - target-broken
+
+  # ============================================================================
+  # Test Target 1: Deliberately Misconfigured Linux Host (Fails CIS Controls)
+  # ============================================================================
+  target-misconfigured:
+    build:
+      context: ./test_targets/misconfigured
+      dockerfile: Dockerfile
+    container_name: target-misconfigured
+    hostname: misconfigured-node
+    restart: unless-stopped
+    ports:
+      - "2222:22"
+    networks:
+      - cis-audit-net
+
+  # ============================================================================
+  # Test Target 2: Hardened & Compliant Linux Host (Passes CIS Controls)
+  # ============================================================================
+  target-clean:
+    build:
+      context: ./test_targets/clean
+      dockerfile: Dockerfile
+    container_name: target-clean
+    hostname: hardened-node
+    restart: unless-stopped
+    ports:
+      - "2223:22"
+    networks:
+      - cis-audit-net
+
+  # ============================================================================
+  # Test Target 3: Broken / Minimal Alpine Host (Tests Graceful Degradation)
+  # ============================================================================
+  target-broken:
+    build:
+      context: ./test_targets/broken
+      dockerfile: Dockerfile
+    container_name: target-broken
+    hostname: broken-alpine-node
+    restart: unless-stopped
+    ports:
+      - "2224:22"
+    networks:
+      - cis-audit-net
+
+networks:
+  cis-audit-net:
+    driver: bridge
